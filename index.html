@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📝 Avaliação NR-10 | Nacional Gás</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --yellow: #FFD600; --orange: #F0883E; --red: #E53935; --green: #43A047;
+    --blue: #58A6FF; --dark: #0D1117; --card: #161B22; --border: #30363D;
+    --text: #E6EDF3; --muted: #8B949E;
+  }
+  body { font-family: 'Outfit', sans-serif; background: var(--dark); color: var(--text); min-height: 100vh; }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(88,166,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(88,166,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)} }
+  @keyframes pop { 0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1} }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+  header { text-align: center; padding: 24px 20px 12px; position: relative; z-index: 1; }
+  header h1 {
+    font-size: 24px; font-weight: 900;
+    background: linear-gradient(90deg, var(--blue), #A78BFA);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  header p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600;
+    margin-bottom: 12px; transition: color 0.3s;
+  }
+  .back-link:hover { color: var(--blue); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px; margin-bottom: 16px; position: relative; overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+  .card-glow {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  }
+  .badge-blue { background: rgba(88,166,255,.12); color: var(--blue); }
+  .badge-green { background: rgba(67,160,71,.12); color: var(--green); }
+  .badge-red { background: rgba(229,57,53,.12); color: var(--red); }
+  .badge-orange { background: rgba(240,136,62,.12); color: var(--orange); }
+
+  .btn {
+    padding: 12px 28px; border-radius: 10px; border: none;
+    font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 14px;
+    cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 4px 15px rgba(88,166,255,.3); }
+  .btn-green { background: var(--green); color: #fff; box-shadow: 0 4px 15px rgba(67,160,71,.3); }
+  .btn-gray { background: var(--border); color: var(--muted); }
+  .btn-lg { padding: 16px 36px; font-size: 16px; }
+  .btn-sm { padding: 8px 16px; font-size: 12px; }
+  .btn:disabled { opacity: 0.4; cursor: default; transform: none !important; filter: none !important; }
+
+  input[type="text"], input[type="email"] {
+    width: 100%; padding: 12px 16px; border-radius: 10px;
+    border: 2px solid var(--border); background: var(--dark); color: var(--text);
+    font-size: 14px; font-family: 'Outfit', sans-serif; outline: none;
+    transition: border-color 0.3s;
+  }
+  input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(88,166,255,.15); }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+
+  .option-btn {
+    width: 100%; padding: 13px 16px; border-radius: 12px;
+    border: 2px solid var(--border); background: rgba(13,17,23,.6);
+    color: var(--text); cursor: pointer; font-size: 14px; font-family: 'Outfit', sans-serif;
+    text-align: left; transition: all 0.3s; display: flex; align-items: center; gap: 12px;
+    margin-bottom: 8px;
+  }
+  .option-btn:hover { border-color: var(--blue); background: rgba(88,166,255,.04); }
+  .option-btn.selected { border-color: var(--blue); background: rgba(88,166,255,.08); }
+  .option-btn.correct { border-color: var(--green); background: rgba(67,160,71,.1); }
+  .option-btn.wrong { border-color: var(--red); background: rgba(229,57,53,.1); }
+
+  .option-letter {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; flex-shrink: 0;
+    background: var(--border); color: var(--muted); transition: all 0.3s;
+  }
+  .selected .option-letter { background: var(--blue); color: #fff; }
+  .correct .option-letter { background: var(--green); color: #fff; }
+  .wrong .option-letter { background: var(--red); color: #fff; }
+
+  .progress-bar {
+    height: 6px; border-radius: 3px; background: rgba(88,166,255,.12); overflow: hidden; margin: 10px 0;
+  }
+  .progress-fill { height: 100%; border-radius: 3px; background: var(--blue); transition: width 0.5s ease; }
+
+  .q-nav {
+    display: flex; gap: 4px; flex-wrap: wrap; margin: 12px 0;
+  }
+  .q-dot {
+    width: 30px; height: 30px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--card);
+    color: var(--muted); font-size: 11px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s; font-family: 'Outfit', sans-serif;
+  }
+  .q-dot:hover { border-color: var(--blue); }
+  .q-dot.current { border-color: var(--blue); background: var(--blue); color: #fff; }
+  .q-dot.answered { border-color: rgba(67,160,71,.5); background: rgba(67,160,71,.15); color: var(--green); }
+
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px; margin: 20px 0;
+  }
+  .stat-card { border-radius: 12px; padding: 16px; text-align: center; }
+  .stat-card.green { background: rgba(67,160,71,.06); border: 1px solid rgba(67,160,71,.2); }
+  .stat-card.red { background: rgba(229,57,53,.06); border: 1px solid rgba(229,57,53,.2); }
+  .stat-card.blue { background: rgba(88,166,255,.06); border: 1px solid rgba(88,166,255,.2); }
+  .stat-value { font-size: 30px; font-weight: 900; line-height: 1; }
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+  .stat-value.blue { color: var(--blue); }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+  .warning-box {
+    background: rgba(240,136,62,.08); border: 1px solid rgba(240,136,62,.25);
+    border-radius: 10px; padding: 12px; margin-top: 16px;
+  }
+  .warning-box p { font-size: 12px; color: var(--orange); line-height: 1.5; }
+
+  .result-box {
+    border-radius: 10px; padding: 16px; margin-top: 12px;
+  }
+  .result-box.pass { background: rgba(67,160,71,.08); border: 1px solid rgba(67,160,71,.25); }
+  .result-box.fail { background: rgba(229,57,53,.08); border: 1px solid rgba(229,57,53,.25); }
+
+  .summary-row {
+    display: flex; align-items: center; gap: 8px; padding: 5px 0;
+    border-bottom: 1px solid rgba(48,54,61,.3); font-size: 12px;
+  }
+  .summary-row:last-child { border: none; }
+  .summary-icon {
+    width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; flex-shrink: 0;
+  }
+  .summary-icon.ok { background: rgba(67,160,71,.15); color: var(--green); }
+  .summary-icon.fail { background: rgba(229,57,53,.15); color: var(--red); }
+
+  .center { text-align: center; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<header>
+  <a href="index.html" class="back-link">← Voltar ao Portal</a>
+  <h1>📝 Avaliação Online NR-10</h1>
+  <p>Reciclagem • Nacional Gás</p>
+</header>
+
+<div class="container" id="app"></div>
+
+<script>
+const QS = [
+  { id:1, q:"Qual é o objetivo principal da NR-10?", opts:["Regulamentar o uso de equipamentos de proteção","Estabelecer requisitos mínimos para garantir segurança e saúde dos trabalhadores que interajam com instalações elétricas","Definir as faixas de tensão elétrica no Brasil","Estabelecer penalidades para acidentes elétricos"], c:1 },
+  { id:2, q:"Segundo a NR-10, qual é a medida de proteção coletiva PRIORITÁRIA?", opts:["Uso de EPI adequado","Sinalização de segurança","Desenergização elétrica","Instalação de barreiras físicas"], c:2 },
+  { id:3, q:"O que é um trabalhador CAPACITADO segundo a NR-10?", opts:["Profissional com diploma de engenharia elétrica","Trabalhador com registro no CREA","Trabalhador que recebe capacitação sob orientação de profissional habilitado e autorizado","Qualquer funcionário com mais de 5 anos de experiência"], c:2 },
+  { id:4, q:"Qual a frequência padrão da rede elétrica no Brasil?", opts:["50 Hz","60 Hz","70 Hz","120 Hz"], c:1 },
+  { id:5, q:"Qual valor de corrente elétrica causa TETANIA (perda do controle muscular)?", opts:["1 mA","10 mA","30 mA","50 mA"], c:1 },
+  { id:6, q:"Em ambientes de GLP, a eletricidade estática pode ser gerada pelo:", opts:["Atrito entre materiais e movimentação de fluidos em tubulações","Contato com água limpa","Uso de ferramentas de madeira","Exposição à luz solar"], c:0 },
+  { id:7, q:"Qual é a definição de ZONA 1 em áreas classificadas?", opts:["Atmosfera explosiva presente permanentemente","Atmosfera explosiva pode ocorrer ocasionalmente em condições normais","Atmosfera explosiva não é provável em operação normal","Área livre de qualquer risco explosivo"], c:1 },
+  { id:8, q:"No procedimento de desenergização, qual é o 5º passo?", opts:["Seccionamento","Sinalização","Teste de Tensão","Aterramento Temporário"], c:2 },
+  { id:9, q:"Qual tipo de vestimenta é PROIBIDA em trabalhos com risco de arco elétrico?", opts:["Algodão tratado (FR)","Fibras inerentes (Aramida)","Tecidos sintéticos comuns (Nylon, Poliéster)","Algodão puro sem tratamento"], c:2 },
+  { id:10, q:"No caso do Dirigível Hindenburg (1937), qual foi o fator elétrico responsável?", opts:["Curto-circuito no sistema de navegação","Raio direto na estrutura","Diferença de potencial entre a pele externa e a estrutura interna (falta de equipotencialização)","Sobrecarga no sistema de iluminação"], c:2 },
+  { id:11, q:"Qual é a regra sobre o cabo terra em operações de carregamento de GLP a granel?", opts:["Deve ser conectado após a mangueira","Deve ser o PRIMEIRO a ser conectado e o ÚLTIMO a ser desconectado","Só é necessário em dias de chuva","É opcional se o caminhão tiver pneus de borracha"], c:1 },
+  { id:12, q:"Ao prestar primeiros socorros, qual a frequência correta das compressões torácicas (RCP)?", opts:["60 a 80 por minuto","80 a 100 por minuto","100 a 120 por minuto","120 a 150 por minuto"], c:2 },
+  { id:13, q:"Sobre queimaduras elétricas, qual ação é CORRETA?", opts:["Aplicar manteiga ou pasta de dente","Furar as bolhas para aliviar a dor","Remover roupas grudadas na pele","Resfriar com água corrente por 10 a 20 minutos"], c:3 },
+  { id:14, q:"Qual a definição correta de equipotencialização?", opts:["Instalação de para-raios no topo do edifício","Conexão de todas as massas metálicas ao mesmo ponto de terra para igualar potenciais","Utilização de transformadores isoladores","Medição periódica da resistência do solo"], c:1 },
+  { id:15, q:"O trabalhador tem o DIREITO DE RECUSA quando:", opts:["Não recebeu hora extra","Não gosta da tarefa designada","Constata evidências de riscos graves e iminentes","O equipamento está velho mas funcional"], c:2 },
+  { id:16, q:"A Comunicação de Acidente de Trabalho (CAT) deve ser emitida em que prazo?", opts:["Em até 72 horas","Até o primeiro dia útil seguinte à ocorrência","Em até uma semana","Apenas se houver afastamento superior a 15 dias"], c:1 },
+  { id:17, q:"Qual a tensão mínima de isolação exigida para ferramentas manuais em Baixa Tensão?", opts:["500V","750V","1000V","1500V"], c:2 },
+  { id:18, q:"O que significa a marcação 'Ex d' em um equipamento?", opts:["Segurança Intrínseca","Segurança Aumentada","À Prova de Explosão (invólucro robusto)","Pressurização do invólucro"], c:2 },
+  { id:19, q:"Sobre trabalho em Alta Tensão (SEP), é CORRETO afirmar que:", opts:["Pode ser realizado individualmente em casos simples","É proibido realizar trabalhos individuais, devendo ser sempre em dupla ou equipe","Basta o curso básico de 40h para atuar","Não exige comunicação com o Centro de Operações"], c:1 },
+  { id:20, q:"Na Nacional Gás, por que 'Baixa Tensão' NÃO significa 'Baixo Risco'?", opts:["Porque equipamentos de BT são mais antigos","Porque em áreas de envase, uma centelha de 12V ou 24V pode iniciar uma explosão","Porque a NR-10 não se aplica à baixa tensão","Porque a baixa tensão não requer EPI"], c:1 }
+];
+
+let phase = 'register', name = '', email = '', qi = 0, answers = {}, submitted = false, startTime = 0;
+
+function render() {
+  const app = document.getElementById('app');
+  if (phase === 'register') renderRegister(app);
+  else if (submitted) renderResult(app);
+  else renderTest(app);
+}
+
+function renderRegister(app) {
+  app.innerHTML = `
+    <div class="card center" style="max-width:480px;margin:0 auto;padding:32px">
+      <div class="card-glow"></div>
+      <div style="font-size:52px;margin-bottom:12px">📝</div>
+      <h2 style="font-size:21px;font-weight:900;margin-bottom:4px">Avaliação NR-10 Reciclagem</h2>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:24px">Nacional Gás • ${QS.length} questões • Aprovação: 70%</p>
+      <div style="text-align:left">
+        <div style="margin-bottom:12px"><label>Nome Completo *</label>
+          <input type="text" id="inp-name" placeholder="Digite seu nome completo" value="${name}" oninput="name=this.value">
+        </div>
+        <div style="margin-bottom:4px"><label>E-mail *</label>
+          <input type="email" id="inp-email" placeholder="seuemail@empresa.com" value="${email}" oninput="email=this.value">
+        </div>
+      </div>
+      <div class="warning-box">
+        <p>⚠️ <strong>Instruções:</strong> Leia cada pergunta com atenção. Você pode navegar entre as questões antes de enviar. A nota mínima para aprovação é 70% (14 de 20 acertos).</p>
+      </div>
+      <button class="btn btn-blue btn-lg" style="width:100%;justify-content:center;margin-top:20px" onclick="startTest()">
+        Iniciar Avaliação
+      </button>
+    </div>`;
+}
+
+function renderTest(app) {
+  const q = QS[qi];
+  const answered = Object.keys(answers).length;
+  const pct = (answered / QS.length * 100).toFixed(0);
+  const letters = ['A','B','C','D'];
+
+  const dots = QS.map((_, i) => {
+    let cls = 'q-dot';
+    if (i === qi) cls += ' current';
+    else if (answers[QS[i].id] !== undefined) cls += ' answered';
+    return `<button class="${cls}" onclick="goQ(${i})">${i+1}</button>`;
+  }).join('');
+
+  const options = q.opts.map((o, i) => {
+    let cls = 'option-btn' + (answers[q.id] === i ? ' selected' : '');
+    let lCls = answers[q.id] === i ? 'selected' : '';
+    return `<button class="option-btn ${lCls}" onclick="pickAnswer(${q.id},${i})">
+      <span class="option-letter">${letters[i]}</span><span>${o}</span>
+    </button>`;
+  }).join('');
+
+  const canSubmit = answered === QS.length;
+
+  app.innerHTML = `
+    <div class="flex-between" style="margin-bottom:8px">
+      <span style="font-size:13px;color:var(--muted)">👤 ${name} • Respondidas: ${answered}/${QS.length}</span>
+      <span class="badge ${canSubmit ? 'badge-green' : 'badge-orange'}">${canSubmit ? '✅ Todas respondidas' : (QS.length - answered)+' restantes'}</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="q-nav">${dots}</div>
+    <div class="card">
+      <div class="card-glow"></div>
+      <span class="badge badge-blue">Questão ${qi+1} de ${QS.length}</span>
+      <h3 style="font-size:16px;font-weight:700;margin:12px 0 18px;line-height:1.5">${q.q}</h3>
+      ${options}
+    </div>
+    <div class="flex-between" style="margin-top:12px">
+      <button class="btn btn-gray btn-sm" onclick="goQ(${Math.max(0,qi-1)})" ${qi===0?'disabled':''}>← Anterior</button>
+      ${qi < QS.length - 1 ?
+        `<button class="btn btn-blue btn-sm" onclick="goQ(${qi+1})">Próxima →</button>` :
+        `<button class="btn btn-green" onclick="submitTest()" ${!canSubmit?'disabled':''}>📩 Enviar Avaliação</button>`
+      }
+    </div>
+    ${!canSubmit && qi === QS.length - 1 ? '<p style="text-align:center;font-size:12px;color:var(--orange);margin-top:8px">⚠️ Responda todas as '+(QS.length-answered)+' questões restantes antes de enviar.</p>' : ''}`;
+}
+
+function renderResult(app) {
+  const correct = QS.filter(q => answers[q.id] === q.c).length;
+  const pctScore = Math.round(correct / QS.length * 100);
+  const pass = correct >= Math.ceil(QS.length * 0.7);
+  const icon = pass ? '🎉' : '📚';
+  const letters = ['A','B','C','D'];
+
+  const rows = QS.map((q, i) => {
+    const ua = answers[q.id];
+    const ok = ua === q.c;
+    return `<div class="summary-row">
+      <span class="summary-icon ${ok?'ok':'fail'}">${ok?'✓':'✗'}</span>
+      <span style="flex:1;color:var(--muted)">Q${i+1}: ${q.q.substring(0,50)}...</span>
+      ${!ok ? `<span class="badge badge-red">Correta: ${letters[q.c]}</span>` : '<span class="badge badge-green">✓</span>'}
+    </div>`;
+  }).join('');
+
+  app.innerHTML = `
+    <div class="card center" style="padding:32px;animation:fadeUp .4s ease">
+      <div class="card-glow" style="background:linear-gradient(90deg,transparent,${pass?'var(--green)':'var(--red)'},transparent)"></div>
+      <div style="font-size:60px;margin-bottom:8px">${icon}</div>
+      <h2 style="font-size:22px;font-weight:900;margin-bottom:4px">${pass?'Parabéns, Aprovado(a)!':'Não Aprovado(a)'}</h2>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:4px">${name} • Resultado salvo</p>
+      <div class="stats-grid">
+        <div class="stat-card green"><div class="stat-value green">${correct}</div><div class="stat-label">ACERTOS</div></div>
+        <div class="stat-card red"><div class="stat-value red">${QS.length - correct}</div><div class="stat-label">ERROS</div></div>
+        <div class="stat-card ${pass?'green':'red'}"><div class="stat-value ${pass?'green':'red'}">${pctScore}%</div><div class="stat-label">NOTA</div></div>
+      </div>
+      <div class="result-box ${pass?'pass':'fail'}">
+        <p style="font-size:13px;color:${pass?'var(--green)':'var(--red)'}">${pass
+          ? '✅ Você atingiu a nota mínima de 70%. Seu certificado será emitido pelo instrutor.'
+          : '❌ Nota inferior a 70%. Entre em contato com o instrutor para agendar nova avaliação.'}</p>
+      </div>
+    </div>
+    <div class="card" style="animation:fadeUp .4s ease .1s both">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:12px">📋 Gabarito</h3>
+      ${rows}
+    </div>
+    <div class="center" style="margin-top:16px">
+      <a href="index.html" class="btn btn-gray" style="text-decoration:none">← Voltar ao Portal</a>
+    </div>`;
+}
+
+function startTest() {
+  name = document.getElementById('inp-name').value.trim();
+  email = document.getElementById('inp-email').value.trim();
+  if (!name || !email) { alert('Preencha nome e e-mail para continuar.'); return; }
+  phase = 'test';
+  startTime = Date.now();
+  render();
+}
+
+function goQ(i) { qi = i; render(); }
+
+function pickAnswer(qid, idx) {
+  if (submitted) return;
+  answers[qid] = idx;
+  render();
+}
+
+function submitTest() {
+  if (Object.keys(answers).length < QS.length) return;
+  const correct = QS.filter(q => answers[q.id] === q.c).length;
+  const duration = Math.round((Date.now() - startTime) / 1000);
+  const result = {
+    name, email, score: correct, total: QS.length,
+    percentage: Math.round(correct / QS.length * 100),
+    approved: correct >= Math.ceil(QS.length * 0.7),
+    answers: {...answers},
+    timestamp: new Date().toISOString(),
+    duration
+  };
+
+  // Save to localStorage
+  try {
+    let results = JSON.parse(localStorage.getItem('nr10-results') || '[]');
+    results.push(result);
+    localStorage.setItem('nr10-results', JSON.stringify(results));
+  } catch(e) { console.error('Erro ao salvar:', e); }
+
+  submitted = true;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
